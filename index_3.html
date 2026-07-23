@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinical Reference Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F5F1;
+    --surface:#FFFFFF;
+    --border:#E2E4DD;
+    --text:#1B211D;
+    --text-2:#5B655C;
+    --text-3:#8A9188;
+    --accent:#0B6E4F;
+    --accent-light:#E6F1EB;
+    --accent-dark:#08422F;
+    --chip-xi:#345B77;   --chip-xi-bg:#E7EEF3;
+    --chip-sp:#8A4B2E;   --chip-sp-bg:#F5EAE2;
+    --chip-ion:#6A4C93;  --chip-ion-bg:#EFEAF6;
+    --chip-adv:#9C6B14;  --chip-adv-bg:#FBF1DD;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',-apple-system,sans-serif;
+    line-height:1.5;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:32px 24px 80px;}
+
+  header.top{
+    display:flex;justify-content:space-between;align-items:flex-end;
+    padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid var(--border);
+    flex-wrap:wrap;gap:12px;
+  }
+  header.top .brand{display:flex;flex-direction:column;gap:4px;}
+  header.top .brand .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;
+    color:var(--accent);text-transform:uppercase;font-weight:600;
+  }
+  header.top h1{font-size:26px;font-weight:700;margin:0;letter-spacing:-.01em;}
+  header.top .count{
+    font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text-2);
+    background:var(--surface);border:1px solid var(--border);border-radius:20px;
+    padding:6px 14px;
+  }
+
+  .filter-bar{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px 20px;margin-bottom:24px;
+  }
+  .filter-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+  .filter-group{display:flex;flex-direction:column;gap:6px;min-width:170px;flex:1;}
+  .filter-group label{
+    font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;
+  }
+  select, input[type=search]{
+    font-family:'Inter',sans-serif;font-size:14px;padding:9px 12px;
+    border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);
+    outline:none;
+  }
+  select:focus, input[type=search]:focus{border-color:var(--accent);}
+  .search-group{flex:1.6;min-width:220px;}
+  .reset-btn{
+    font-size:13px;font-weight:600;color:var(--accent);background:none;border:none;
+    cursor:pointer;padding:9px 4px;text-decoration:underline;text-underline-offset:3px;
+  }
+
+  .active-filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .tag-pill{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;
+    background:var(--accent-light);color:var(--accent-dark);border-radius:20px;
+    padding:5px 10px 5px 12px;display:flex;align-items:center;gap:6px;
+  }
+  .tag-pill button{
+    border:none;background:none;cursor:pointer;color:var(--accent-dark);
+    font-size:14px;line-height:1;padding:0;
+  }
+
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;
+  }
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px;display:flex;flex-direction:column;gap:10px;
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .card:hover{border-color:var(--accent);transform:translateY(-2px);}
+  .card .chips{display:flex;gap:6px;flex-wrap:wrap;}
+  .chip{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;
+    padding:3px 8px;border-radius:6px;letter-spacing:.02em;
+  }
+  .chip.sys-xi{color:var(--chip-xi);background:var(--chip-xi-bg);}
+  .chip.sys-sp{color:var(--chip-sp);background:var(--chip-sp-bg);}
+  .chip.sys-ion{color:var(--chip-ion);background:var(--chip-ion-bg);}
+  .chip.adv{color:var(--chip-adv);background:var(--chip-adv-bg);}
+  .chip.plain{color:var(--text-2);background:var(--bg);}
+  .card h3{font-size:16px;font-weight:600;margin:0;letter-spacing:-.01em;}
+  .card .meta{font-size:13px;color:var(--text-2);margin:0;}
+  .card a.link{
+    font-size:13px;font-weight:600;color:var(--accent);text-decoration:none;
+    display:inline-flex;align-items:center;gap:4px;margin-top:4px;
+  }
+  .card a.link:hover{text-decoration:underline;}
+
+  .empty{
+    text-align:center;padding:60px 20px;color:var(--text-3);
+    grid-column:1/-1;
+  }
+  .empty p:first-child{font-size:15px;font-weight:600;color:var(--text-2);margin-bottom:6px;}
+
+  footer.note{
+    margin-top:32px;font-size:12px;color:var(--text-3);text-align:center;
+    font-family:'IBM Plex Mono',monospace;
+  }
+
+  @media (max-width:600px){
+    header.top{flex-direction:column;align-items:flex-start;}
+    .filter-group{min-width:100%;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <span class="eyebrow">Clinical Reference Hub</span>
+      <h1>수술영상 자료 라이브러리</h1>
+    </div>
+    <span class="count" id="resultCount">0건</span>
+  </header>
+
+  <div class="filter-bar">
+    <div class="filter-row">
+      <div class="filter-group search-group">
+        <label for="q">검색</label>
+        <input type="search" id="q" placeholder="주제, 채널명으로 검색">
+      </div>
+      <div class="filter-group">
+        <label for="f-procedure">수술종류</label>
+        <select id="f-procedure"><option value="">전체</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="f-system">시스템</label>
+        <select id="f-system"><option value="">전체</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="f-adv">ADV. Tech</label>
+        <select id="f-adv"><option value="">전체</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="f-topic">주제</label>
+        <select id="f-topic"><option value="">전체</option></select>
+      </div>
+      <button class="reset-btn" id="resetBtn">필터 초기화</button>
+    </div>
+    <div class="active-filters" id="activeFilters"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <footer class="note">DATA SOURCE: GOOGLE SHEETS · AUTO-SYNCED VIA CSV FETCH</footer>
+</div>
+
+<script>
+/* ============================================================
+   구글시트 "웹에 게시" CSV 링크
+   ============================================================ */
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS3Um2Hxitg7M_ESsdu-MFDr-f9zmrGPgZkEzz55gqsJreeb8ugVYQ-UeAOhVwuK2xPLLIe8_s5CdFi/pub?output=csv";
+
+/* 시트 연결 실패 시 보여줄 미리보기용 샘플 데이터 (실제 시트 컬럼 구조 반영) */
+const SAMPLE_DATA = [
+  {수술종류:"RARP", 시스템:"Xi", "ADV. Tech":"Firefly", 주제:"신경보존술기 접근법", 링크:"https://youtube.com/", 채널명:"Urology Channel"},
+  {수술종류:"TME", 시스템:"Xi", "ADV. Tech":"", 주제:"골반강 박리 시연", 링크:"https://youtube.com/", 채널명:"Colorectal Surgery"},
+  {수술종류:"BCS", 시스템:"SP", "ADV. Tech":"단일공 접근", 주제:"부분절제술 술기", 링크:"https://youtube.com/", 채널명:"Breast Surgery TV"},
+  {수술종류:"기관지내시경 생검", 시스템:"Ion", "ADV. Tech":"형상기억 카테터", 주제:"말초 폐결절 접근", 링크:"https://youtube.com/", 채널명:"Pulmonology Live"},
+  {수술종류:"위전절제술", 시스템:"Xi", "ADV. Tech":"", 주제:"D2 림프절 곽청", 링크:"https://youtube.com/", 채널명:"GI Surgery Hub"},
+];
+
+let ALL_DATA = [];
+const state = { q:"", procedure:"", system:"", adv:"", topic:"" };
+
+function parseCSV(text){
+  const rows = text.trim().split(/\r?\n/).map(r => splitCSVLine(r));
+  const headers = rows.shift();
+  return rows.filter(r => r.length > 1).map(r => {
+    const obj = {};
+    headers.forEach((h,i) => obj[h.trim()] = (r[i] || "").trim());
+    return obj;
+  });
+}
+function splitCSVLine(line){
+  const out = []; let cur = ""; let inQ = false;
+  for(let i=0;i<line.length;i++){
+    const c = line[i];
+    if(c === '"'){ inQ = !inQ; }
+    else if(c === ',' && !inQ){ out.push(cur); cur=""; }
+    else{ cur += c; }
+  }
+  out.push(cur);
+  return out;
+}
+
+function uniqueSorted(arr, key){
+  return [...new Set(arr.map(d => d[key]).filter(Boolean))].sort();
+}
+
+function populateFilters(data){
+  fillSelect("f-procedure", uniqueSorted(data, "수술종류"));
+  fillSelect("f-system", uniqueSorted(data, "시스템"));
+  fillSelect("f-adv", uniqueSorted(data, "ADV. Tech"));
+  fillSelect("f-topic", uniqueSorted(data, "주제"));
+}
+function fillSelect(id, values){
+  const sel = document.getElementById(id);
+  sel.innerHTML = '<option value="">전체</option>' + values.map(v => `<option value="${v}">${v}</option>`).join("");
+}
+
+function sysChipClass(sys){
+  if(sys === "Xi") return "sys-xi";
+  if(sys === "SP") return "sys-sp";
+  if(sys === "Ion") return "sys-ion";
+  return "plain";
+}
+
+function render(){
+  const grid = document.getElementById("grid");
+  const filtered = ALL_DATA.filter(d => {
+    if(state.procedure && d["수술종류"] !== state.procedure) return false;
+    if(state.system && d["시스템"] !== state.system) return false;
+    if(state.adv && d["ADV. Tech"] !== state.adv) return false;
+    if(state.topic && d["주제"] !== state.topic) return false;
+    if(state.q){
+      const hay = `${d["주제"]||""} ${d["채널명"]||""}`.toLowerCase();
+      if(!hay.includes(state.q.toLowerCase())) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("resultCount").textContent = filtered.length + "건";
+  renderActiveFilters();
+
+  if(filtered.length === 0){
+    grid.innerHTML = `<div class="empty"><p>결과가 없습니다</p><p>필터 조건을 조정해 보세요</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(d => `
+    <div class="card">
+      <div class="chips">
+        ${d["시스템"] ? `<span class="chip ${sysChipClass(d["시스템"])}">${d["시스템"]}</span>` : ""}
+        ${d["ADV. Tech"] ? `<span class="chip adv">${escapeHtml(d["ADV. Tech"])}</span>` : ""}
+      </div>
+      <h3>${escapeHtml(d["주제"]||"제목 없음")}</h3>
+      <p class="meta">${escapeHtml(d["수술종류"]||"")}</p>
+      <p class="meta">${escapeHtml(d["채널명"]||"")}</p>
+      ${d["링크"] ? `<a class="link" href="${escapeAttr(d["링크"])}" target="_blank" rel="noopener">영상 보기 &rarr;</a>` : ""}
+    </div>
+  `).join("");
+}
+
+function renderActiveFilters(){
+  const box = document.getElementById("activeFilters");
+  const labels = {procedure:"수술종류", system:"시스템", adv:"ADV. Tech", topic:"주제"};
+  const pills = Object.keys(labels).filter(k => state[k]).map(k =>
+    `<span class="tag-pill">${labels[k]}: ${state[k]} <button data-key="${k}">&times;</button></span>`
+  );
+  box.innerHTML = pills.join("");
+  box.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.key;
+      state[key] = "";
+      document.getElementById("f-" + key).value = "";
+      render();
+    });
+  });
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+function escapeAttr(str){ return escapeHtml(str); }
+
+function wireControls(){
+  document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+  document.getElementById("f-procedure").addEventListener("change", e => { state.procedure = e.target.value; render(); });
+  document.getElementById("f-system").addEventListener("change", e => { state.system = e.target.value; render(); });
+  document.getElementById("f-adv").addEventListener("change", e => { state.adv = e.target.value; render(); });
+  document.getElementById("f-topic").addEventListener("change", e => { state.topic = e.target.value; render(); });
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    state.q=""; state.procedure=""; state.system=""; state.adv=""; state.topic="";
+    document.getElementById("q").value="";
+    ["f-procedure","f-system","f-adv","f-topic"].forEach(id => document.getElementById(id).value="");
+    render();
+  });
+}
+
+async function init(){
+  wireControls();
+  try{
+    const res = await fetch(CSV_URL);
+    const text = await res.text();
+    ALL_DATA = parseCSV(text);
+    if(ALL_DATA.length === 0) throw new Error("empty");
+  }catch(e){
+    ALL_DATA = SAMPLE_DATA;
+  }
+  populateFilters(ALL_DATA);
+  render();
+}
+init();
+</script>
+</body>
+</html>
